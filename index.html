@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dark Zone Store - Gaming Platform</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Navigation Dropdown Styles */
+        .nav-item-dropdown {
+            position: relative;
+        }
+
+        .nav-chevron {
+            font-size: 0.7em;
+            margin-left: 5px;
+            transition: transform 0.3s ease;
+        }
+
+        .nav-item-dropdown:hover .nav-chevron {
+            transform: rotate(180deg);
+        }
+
+        .nav-dropdown-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: var(--bg-dark, #1a1a1a);
+            border: 1px solid var(--border-color, #333);
+            border-radius: 8px;
+            min-width: 220px;
+            padding: 8px 0;
+            margin-top: 8px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+            z-index: 1000;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        }
+
+        .nav-item-dropdown:hover .nav-dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: var(--text-light, #e0e0e0);
+            text-decoration: none;
+            transition: all 0.2s ease;
+            font-size: 14px;
+        }
+
+        .dropdown-item i {
+            margin-right: 12px;
+            width: 18px;
+            text-align: center;
+            color: var(--primary-color, #0066ff);
+        }
+
+        .dropdown-item:hover {
+            background: var(--bg-hover, #2a2a2a);
+            color: var(--primary-color, #0066ff);
+            padding-left: 24px;
+        }
+
+        body[dir="rtl"] .nav-dropdown-menu {
+            left: auto;
+            right: 0;
+        }
+
+        body[dir="rtl"] .dropdown-item i {
+            margin-right: 0;
+            margin-left: 12px;
+        }
+
+        body[dir="rtl"] .dropdown-item:hover {
+            padding-left: 20px;
+            padding-right: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .nav-dropdown-menu {
+                position: static;
+                opacity: 1;
+                visibility: visible;
+                transform: none;
+                display: none;
+                margin-top: 0;
+                border: none;
+                border-top: 1px solid var(--border-color, #333);
+                border-radius: 0;
+                box-shadow: none;
+            }
+
+            .nav-item-dropdown.active .nav-dropdown-menu {
+                display: block;
+            }
+
+            .nav-item-dropdown:hover .nav-dropdown-menu {
+                transform: none;
+            }
+        }
+
+        /* Gift Cards Page Styles */
+        .gift-cards-page {
+            padding: 40px 0;
+        }
+
+        .gift-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .gift-card-item {
+            background: var(--bg-card, #1e1e1e);
+            border: 2px solid var(--border-color, #333);
+            border-radius: 12px;
+            padding: 25px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .gift-card-item:hover {
+            border-color: var(--primary-color, #0066ff);
+            transform: translateY(-5px);
+            box-shadow: 0 8px 24px rgba(0, 102, 255, 0.3);
+        }
+
+        .gift-card-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #0066ff, #00aaff);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .gift-card-item:hover::before {
+            transform: scaleX(1);
+        }
+
+        .gift-card-amount {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary-color, #0066ff);
+            margin: 15px 0 10px;
+        }
+
+        .gift-card-label {
+            font-size: 14px;
+            color: var(--text-gray, #999);
+            margin-bottom: 15px;
+        }
+
+        .gift-card-price {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-light, #e0e0e0);
+            margin-bottom: 15px;
+        }
+
+        .gift-card-icon {
+            font-size: 48px;
+            color: var(--primary-color, #0066ff);
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .gift-cards-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                gap: 15px;
+            }
+
+            .gift-card-amount {
+                font-size: 24px;
+            }
+
+            .gift-card-icon {
+                font-size: 36px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div class="container">
+            <div class="top-bar-left">
+                <span><i class="fas fa-shield-alt"></i> <span data-i18n="topbar.safe">Safe & Secure</span></span>
+                <span><i class="fas fa-bolt"></i> <span data-i18n="topbar.fast">Super Fast</span></span>
+            </div>
+            <div class="top-bar-right">
+                <div class="currency-selector">
+                    <button class="currency-btn" id="currencyBtn">
+                        <span id="currentCurrency">USD</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="currency-dropdown" id="currencyDropdown">
+                        <div class="currency-option" data-currency="USD">USD</div>
+                        <div class="currency-option" data-currency="EUR">EUR</div>
+                        <div class="currency-option" data-currency="IQD">IQD</div>
+                    </div>
+                </div>
+                <div class="language-selector">
+                    <button class="language-btn" id="languageBtn">
+                        <span id="currentLanguage">EN</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="language-dropdown" id="languageDropdown">
+                        <div class="language-option" data-lang="en">English</div>
+                        <div class="language-option" data-lang="ku">کوردی</div>
+                        <div class="language-option" data-lang="ar">العربية</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="https://media.discordapp.net/attachments/1386829254800576710/1426301820229255178/3D_logo_for_Dark_Zone_Store.png?ex=69183655&is=6916e4d5&hm=9ec7bb0da529c244835f6e7b14d076b9b530e2924c28e54645362149ceb6e74d&=&format=webp&quality=lossless">
+                <i class="fas fa-gamepad"></i>
+                <span>DarkZoneStore</span>
+            </div>
+            
+            <div class="search-bar">
+                <input type="text" placeholder="Search entire store here..." id="searchInput">
+                <i class="fas fa-search"></i>
+            </div>
+            
+            <div class="header-controls">
+                <button class="cart-btn" id="cartBtn">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="cart-count" id="cartCount">0</span>
+                </button>
+                <div class="auth-buttons" id="authButtons">
+                    <button class="btn btn-outline" id="loginBtn" data-i18n="auth.login">Login</button>
+                    <button class="btn btn-primary" id="registerBtn" data-i18n="auth.register">Register</button>
+                </div>
+                
+                <div class="user-menu" id="userMenu" style="display: none;">
+                    <button class="user-btn" id="userBtn">
+                        <i class="fas fa-user-circle"></i>
+                        <span id="userName">Account</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="user-dropdown" id="userDropdown">
+                        <a href="#profile" data-i18n="menu.profile"><i class="fas fa-user"></i> My Account</a>
+                        <a href="#orders" data-i18n="menu.orders"><i class="fas fa-shopping-bag"></i> My Orders</a>
+                        <a href="#wallet" data-i18n="menu.wallet"><i class="fas fa-wallet"></i> Wallet</a>
+                        <a href="#gift" data-i18n="menu.gift"><i class="fas fa-gift"></i> Gift Money</a>
+                        <a href="#logout" id="logoutBtn" data-i18n="menu.logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Menu -->
+    <nav class="main-nav">
+        <div class="container">
+            <div class="nav-item-dropdown">
+                <a href="#pc" class="nav-item" data-platform="pc">
+                    <i class="fab fa-windows"></i> PC
+                    <i class="fas fa-chevron-down nav-chevron"></i>
+                </a>
+                <div class="nav-dropdown-menu" id="pcDropdown">
+                    <a href="#pc-all" class="dropdown-item">
+                        <i class="fab fa-windows"></i> PC View All
+                    </a>
+                    <a href="#pc-games" class="dropdown-item">
+                        <i class="fas fa-gamepad"></i> PC Games
+                    </a>
+                    <a href="#steam-games" class="dropdown-item">
+                        <i class="fab fa-steam"></i> Steam Games
+                    </a>
+                    <a href="#time-cards-dlc" class="dropdown-item">
+                        <i class="fas fa-clock"></i> Time Cards & DLC
+                    </a>
+                </div>
+            </div>
+            <div class="nav-item-dropdown">
+                <a href="#playstation" class="nav-item" data-platform="playstation">
+                    <i class="fab fa-playstation"></i> PlayStation
+                    <i class="fas fa-chevron-down nav-chevron"></i>
+                </a>
+                <div class="nav-dropdown-menu" id="playstationDropdown">
+                    <a href="#playstation-all" class="dropdown-item">
+                        <i class="fab fa-playstation"></i> PlayStation View All
+                    </a>
+                    <a href="#playstation-games" class="dropdown-item">
+                        <i class="fas fa-gamepad"></i> PlayStation Games
+                    </a>
+                    <a href="#playstation-gift-cards" class="dropdown-item">
+                        <i class="fas fa-gift"></i> PlayStation Gift Cards
+                    </a>
+                    <a href="#playstation-plus" class="dropdown-item">
+                        <i class="fas fa-crown"></i> PlayStation Plus
+                    </a>
+                    <a href="#playstation-dlc" class="dropdown-item">
+                        <i class="fas fa-puzzle-piece"></i> PlayStation DLC
+                    </a>
+                </div>
+            </div>
+            <div class="nav-item-dropdown">
+                <a href="#xbox" class="nav-item" data-platform="xbox">
+                    <i class="fab fa-xbox"></i> Xbox
+                    <i class="fas fa-chevron-down nav-chevron"></i>
+                </a>
+                <div class="nav-dropdown-menu" id="xboxDropdown">
+                    <a href="#xbox-all" class="dropdown-item">
+                        <i class="fab fa-xbox"></i> Xbox View All
+                    </a>
+                    <a href="#xbox-games" class="dropdown-item">
+                        <i class="fas fa-gamepad"></i> Xbox Games
+                    </a>
+                    <a href="#xbox-game-pass" class="dropdown-item">
+                        <i class="fas fa-infinity"></i> Xbox Game Pass
+                    </a>
+                    <a href="#xbox-gift-cards" class="dropdown-item">
+                        <i class="fas fa-gift"></i> Xbox Gift Cards
+                    </a>
+                    <a href="#xbox-add-ons" class="dropdown-item">
+                        <i class="fas fa-puzzle-piece"></i> Xbox Add Ons
+                    </a>
+                </div>
+            </div>
+            <div class="nav-item-dropdown">
+                <a href="#nintendo" class="nav-item" data-platform="nintendo">
+                    <i class="fas fa-gamepad"></i> Nintendo
+                    <i class="fas fa-chevron-down nav-chevron"></i>
+                </a>
+                <div class="nav-dropdown-menu" id="nintendoDropdown">
+                    <a href="#nintendo-all" class="dropdown-item">
+                        <i class="fas fa-gamepad"></i> Nintendo View All
+                    </a>
+                    <a href="#nintendo-games" class="dropdown-item">
+                        <i class="fas fa-gamepad"></i> Nintendo Games
+                    </a>
+                    <a href="#nintendo-eshop" class="dropdown-item">
+                        <i class="fas fa-gift"></i> Nintendo eShop Gift Cards
+                    </a>
+                    <a href="#nintendo-switch-online" class="dropdown-item">
+                        <i class="fas fa-wifi"></i> Nintendo Switch Online
+                    </a>
+                </div>
+            </div>
+            <div class="nav-item-dropdown">
+                <a href="#gift-cards" class="nav-item" data-platform="gift">
+                    <i class="fas fa-gift"></i> Gift Cards
+                    <i class="fas fa-chevron-down nav-chevron"></i>
+                </a>
+                <div class="nav-dropdown-menu" id="giftCardsDropdown">
+                    <a href="#gift-cards-all" class="dropdown-item">
+                        <i class="fas fa-gift"></i> Gift Cards View All
+                    </a>
+                    <a href="#steam-gift-cards" class="dropdown-item">
+                        <i class="fab fa-steam"></i> Steam Gift Cards
+                    </a>
+                    <a href="#pubg-uc" class="dropdown-item">
+                        <i class="fas fa-gamepad"></i> PUBG UC
+                    </a>
+                    <a href="#apple" class="dropdown-item">
+                        <i class="fab fa-apple"></i> Apple
+                    </a>
+                    <a href="#spotify" class="dropdown-item">
+                        <i class="fab fa-spotify"></i> Spotify
+                    </a>
+                    <a href="#netflix" class="dropdown-item">
+                        <i class="fas fa-tv"></i> Netflix
+                    </a>
+                    <a href="#ea-fc-points" class="dropdown-item">
+                        <i class="fas fa-futbol"></i> EA FC Points
+                    </a>
+                </div>
+            </div>
+            <a href="#deals" class="nav-item">
+                <i class="fas fa-tag"></i> <span data-i18n="nav.deals">Deals</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main">
+        <!-- Hero Banner -->
+        <section class="hero-banner">
+            <div class="container">
+                <div class="banner-content">
+                    <h1 data-i18n="hero.title">Pay less. Game more.</h1>
+                    <p data-i18n="hero.subtitle">Browse over 15,000 PC, Xbox, PlayStation & Nintendo titles</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Best Sellers Section -->
+        <section class="section best-sellers">
+            <div class="container">
+                <h2 class="section-title" data-i18n="sections.bestsellers">Best Sellers</h2>
+                <div class="games-grid" id="bestSellersGrid">
+                    <!-- Games will be loaded here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Memberships Section -->
+        <section class="section memberships">
+            <div class="container">
+                <h2 class="section-title" data-i18n="sections.memberships">Memberships</h2>
+                <div class="memberships-grid">
+                    <div class="membership-card">
+                        <i class="fab fa-playstation"></i>
+                        <h3>PlayStation Plus</h3>
+                        <p data-i18n="memberships.psplus">Monthly subscription for PlayStation</p>
+                        <button class="btn btn-primary">View Plans</button>
+                    </div>
+                    <div class="membership-card">
+                        <i class="fab fa-xbox"></i>
+                        <h3>Xbox Game Pass</h3>
+                        <p data-i18n="memberships.xbox">Access hundreds of games</p>
+                        <button class="btn btn-primary">View Plans</button>
+                    </div>
+                    <div class="membership-card">
+                        <i class="fas fa-gamepad"></i>
+                        <h3>Nintendo Switch Online</h3>
+                        <p data-i18n="memberships.nintendo">Online gaming for Nintendo</p>
+                        <button class="btn btn-primary">View Plans</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Gift Cards Section -->
+        <section class="section gift-cards">
+            <div class="container">
+                <h2 class="section-title" data-i18n="sections.giftcards">Gift Cards</h2>
+                <div class="gift-cards-grid">
+                    <div class="gift-card-item">
+                        <i class="fab fa-playstation"></i>
+                        <span>PlayStation Gift Cards</span>
+                    </div>
+                    <div class="gift-card-item">
+                        <i class="fab fa-xbox"></i>
+                        <span>Xbox Gift Cards</span>
+                    </div>
+                    <div class="gift-card-item">
+                        <i class="fas fa-gamepad"></i>
+                        <span>Nintendo E-Shop Cards</span>
+                    </div>
+                    <div class="gift-card-item">
+                        <i class="fab fa-steam"></i>
+                        <span>Steam Gift Cards</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Deals Section -->
+        <section class="section deals" id="deals">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title" data-i18n="sections.deals">Deals</h2>
+                    <a href="#all-deals" class="view-all" data-i18n="sections.viewall">View All</a>
+                </div>
+                <div class="games-grid" id="dealsGrid">
+                    <!-- Deals will be loaded here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Gift Cards Section -->
+        <section class="section gift-cards-page" id="steam-gift-cards" style="display: none;">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title">Steam Gift Cards</h2>
+                    <button class="btn btn-outline" onclick="closeGiftCardsPage()">Back</button>
+                </div>
+                <div class="gift-cards-grid" id="steamGiftCardsGrid">
+                    <!-- Steam gift cards will be loaded here -->
+                </div>
+            </div>
+        </section>
+
+        <section class="section gift-cards-page" id="playstation-gift-cards" style="display: none;">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title">PlayStation Gift Cards</h2>
+                    <button class="btn btn-outline" onclick="closeGiftCardsPage()">Back</button>
+                </div>
+                <div class="gift-cards-grid" id="playstationGiftCardsGrid">
+                    <!-- PlayStation gift cards will be loaded here -->
+                </div>
+            </div>
+        </section>
+
+        <section class="section gift-cards-page" id="apple-gift-cards" style="display: none;">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title">Apple Gift Cards</h2>
+                    <button class="btn btn-outline" onclick="closeGiftCardsPage()">Back</button>
+                </div>
+                <div class="gift-cards-grid" id="appleGiftCardsGrid">
+                    <!-- Apple gift cards will be loaded here -->
+                </div>
+            </div>
+        </section>
+
+        <section class="section gift-cards-page" id="pubg-uc" style="display: none;">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title">PUBG UC</h2>
+                    <button class="btn btn-outline" onclick="closeGiftCardsPage()">Back</button>
+                </div>
+                <div class="gift-cards-grid" id="pubgUcGrid">
+                    <!-- PUBG UC cards will be loaded here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Latest Games Section -->
+        <section class="section latest-games">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title" data-i18n="sections.latest">Latest Games</h2>
+                    <a href="#all-games" class="view-all" data-i18n="sections.viewall">View All</a>
+                </div>
+                <div class="games-grid" id="latestGamesGrid">
+                    <!-- Latest games will be loaded here -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Cart Sidebar -->
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <h3 data-i18n="cart.title">My Cart</h3>
+            <button class="close-cart" id="closeCart">&times;</button>
+        </div>
+        <div class="cart-items" id="cartItems">
+            <p class="cart-empty" data-i18n="cart.empty">Cart is empty</p>
+        </div>
+        <div class="cart-footer">
+            <div class="cart-total">
+                <span data-i18n="cart.subtotal">Subtotal:</span>
+                <span class="total-amount" id="cartTotal">$0.00</span>
+            </div>
+            <button class="btn btn-primary btn-block" id="checkoutBtn" data-i18n="cart.checkout">Go to checkout</button>
+        </div>
+    </div>
+    <div class="cart-overlay" id="cartOverlay"></div>
+
+    <!-- Login Modal -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <span class="close" id="closeLogin">&times;</span>
+            <div class="modal-header">
+                <i class="fas fa-sign-in-alt"></i>
+                <h2 data-i18n="login.title">Login to DarkZoneStore</h2>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label data-i18n="login.email">Email</label>
+                    <input type="email" id="loginEmail" required>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="login.password">Password</label>
+                    <input type="password" id="loginPassword" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block" data-i18n="login.submit">Login</button>
+            </form>
+            <div class="divider">
+                <span data-i18n="login.or">or</span>
+            </div>
+            <div class="social-login">
+                <button class="btn-social btn-gmail" id="gmailLogin">
+                    <i class="fab fa-google"></i>
+                    <span data-i18n="login.gmail">Connect with Gmail</span>
+                </button>
+                <button class="btn-social btn-steam" id="steamLogin">
+                    <i class="fab fa-steam"></i>
+                    <span data-i18n="login.steam">Connect with Steam</span>
+                </button>
+                <button class="btn-social btn-discord" id="discordLogin">
+                    <i class="fab fa-discord"></i>
+                    <span data-i18n="login.discord">Connect with Discord</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div class="modal" id="registerModal">
+        <div class="modal-content">
+            <span class="close" id="closeRegister">&times;</span>
+            <div class="modal-header">
+                <i class="fas fa-user-plus"></i>
+                <h2 data-i18n="register.title">Create Account</h2>
+            </div>
+            <form id="registerForm">
+                <div class="form-group">
+                    <label data-i18n="register.username">Username</label>
+                    <input type="text" id="registerUsername" required>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="register.email">Email</label>
+                    <input type="email" id="registerEmail" required>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="register.password">Password</label>
+                    <input type="password" id="registerPassword" required>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="register.confirm">Confirm Password</label>
+                    <input type="password" id="registerConfirm" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block" data-i18n="register.submit">Register</button>
+            </form>
+            <div class="divider">
+                <span data-i18n="register.or">or</span>
+            </div>
+            <div class="social-login">
+                <button class="btn-social btn-gmail" id="gmailRegister">
+                    <i class="fab fa-google"></i>
+                    <span data-i18n="register.gmail">Connect with Gmail</span>
+                </button>
+                <button class="btn-social btn-steam" id="steamRegister">
+                    <i class="fab fa-steam"></i>
+                    <span data-i18n="register.steam">Connect with Steam</span>
+                </button>
+                <button class="btn-social btn-discord" id="discordRegister">
+                    <i class="fab fa-discord"></i>
+                    <span data-i18n="register.discord">Connect with Discord</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gift Money Modal -->
+    <div class="modal" id="giftModal">
+        <div class="modal-content">
+            <span class="close" id="closeGift">&times;</span>
+            <div class="modal-header">
+                <i class="fas fa-gift"></i>
+                <h2 data-i18n="gift.title">Gift Money</h2>
+            </div>
+            <form id="giftForm">
+                <div class="form-group">
+                    <label data-i18n="gift.recipient">Recipient Username</label>
+                    <input type="text" id="giftRecipient" required>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="gift.amount">Amount</label>
+                    <input type="number" id="giftAmount" min="1" step="0.01" required>
+                    <span class="currency-display" id="giftCurrency">USD</span>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="gift.message">Message (Optional)</label>
+                    <textarea id="giftMessage" rows="3"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block" data-i18n="gift.submit">Send Gift</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="translations.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
+
